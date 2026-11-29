@@ -31,7 +31,21 @@ Do not commit raw event exports. Review all recommendations; no automatic cluste
 
 Verified 26 November 2026: three strict unit tests passed, the synthetic fixture categorized three warnings correctly, and a read-only EventList from the disposable Java lab categorized two startup health warnings without exposing raw event text. Kustomize rendering passed.
 
-## Optional K8sGPT/Ollama integration (not yet end-to-end verified)
+## Verified local K8sGPT/Ollama integration
+
+With Docker, Kind, kubectl and the official K8sGPT CLI v0.4.39 installed:
+
+```bash
+kind create cluster --name triage-local --image kindest/node:v1.34.3 --kubeconfig ./triage-local.kubeconfig
+bash scripts/verify-local-ai.sh ./triage-local.kubeconfig
+kind delete cluster --name triage-local --kubeconfig ./triage-local.kubeconfig
+```
+
+The script uses only its newly created synthetic namespace and creates one deliberately unschedulable Pod by requesting a nonexistent node label. It starts an isolated Ollama 0.40.18 container bound to a dynamically allocated loopback port, downloads the local `qwen2.5:0.5b` model, uses a separate temporary K8sGPT configuration and invokes the Pod analyzer with anonymization, no cache and the local Ollama backend. The script checks that an explanation was returned; it never interprets it as a command or executes remediation. No actual cluster data is used, and event content must not be considered anonymized by the CLI.
+
+Verified 29 November 2026: K8sGPT v0.4.39 diagnosed the single synthetic unschedulable pod and Ollama returned a nonempty explanation locally. The test does not establish factual accuracy, safety of arbitrary AI recommendations or production RBAC. The temporary namespace, container, model volume and config are cleaned up. See [K8sGPT provider documentation](https://docs.k8sgpt.ai/reference/providers/backend/).
+
+## Optional inherited Kubernetes deployment (not end-to-end verified)
 
 ```bash
 kind create cluster --name triage-local --image kindest/node:v1.34.3 --kubeconfig ./triage-local.kubeconfig
