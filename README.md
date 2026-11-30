@@ -57,6 +57,18 @@ The six fixed, allowlisted synthetic warning reasons have labelled expected cate
 
 Verified 30 November 2026: all six unit tests passed. In one actual local evaluation, the deterministic baseline classified 6/6 fixtures correctly (100%), while the small model classified 3/6 correctly (50%; zero invalid category responses). It confused capacity and storage with availability and health with unclassified. This tiny synthetic benchmark is not general model accuracy; the model should not be trusted for autonomous incident decisions. Human review remains required, and no remediation is implemented.
 
+### Prompt comparison and mandatory human review
+
+```bash
+python3 -W error -m unittest -v
+python3 prompt_review.py
+bash scripts/verify-evaluation.sh
+```
+
+Twelve fixed synthetic reports cover build/test pipelines, capacity, observability, cost, model quality and insufficient evidence. The lab compares a zero-shot classification prompt with an explicit category rubric, using the same constrained JSON schema for both. Output must contain exactly one allowlisted category and `review_required: true`. Invalid output is discarded; every row, including correct classifications, is marked human-review-only, and no action or release decision is executed. The labelled control is an answer-key check of the evaluator, not a competing model.
+
+Verified 30 November 2026: all ten offline tests passed; the public model download initially returned an HTTP 503 and the bounded retry succeeded. In one actual local Ollama 0.40.18 / qwen2.5:0.5b run, the labelled control matched 12/12; the zero-shot and structured variants each matched only 3/12 with nine mismatches and zero invalid responses. The structured rubric did not improve this small benchmark. This result is a reason to require human review, not a recommendation to rely on the model. No external model endpoint or raw operational data was used, and there were zero automated actions.
+
 ## Optional inherited Kubernetes deployment (not end-to-end verified)
 
 ```bash

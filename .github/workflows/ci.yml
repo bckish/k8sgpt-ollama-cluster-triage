@@ -15,4 +15,5 @@ jobs:
       - run: bash -n scripts/verify-evaluation.sh
       - run: python triage.py fixtures/events.json
       - run: python evaluate.py
+      - run: python prompt_review.py
       - run: kubectl kustomize k8s >/dev/null
