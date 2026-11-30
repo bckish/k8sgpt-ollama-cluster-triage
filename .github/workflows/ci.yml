@@ -12,5 +12,7 @@ jobs:
           python-version: '3.13'
       - run: python -W error -m unittest -v
       - run: bash -n scripts/verify-local-ai.sh
+      - run: bash -n scripts/verify-evaluation.sh
       - run: python triage.py fixtures/events.json
+      - run: python evaluate.py
       - run: kubectl kustomize k8s >/dev/null
