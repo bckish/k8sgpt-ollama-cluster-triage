@@ -1,0 +1,8 @@
+[
+  {"reason":"FailedScheduling","expected":"capacity"},
+  {"reason":"FailedMount","expected":"storage"},
+  {"reason":"Unhealthy","expected":"health"},
+  {"reason":"BackOff","expected":"availability"},
+  {"reason":"Failed","expected":"availability"},
+  {"reason":"Unknown","expected":"unclassified"}
+]

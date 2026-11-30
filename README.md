@@ -45,6 +45,18 @@ The script uses only its newly created synthetic namespace and creates one delib
 
 Verified 29 November 2026: K8sGPT v0.4.39 diagnosed the single synthetic unschedulable pod and Ollama returned a nonempty explanation locally. The test does not establish factual accuracy, safety of arbitrary AI recommendations or production RBAC. The temporary namespace, container, model volume and config are cleaned up. See [K8sGPT provider documentation](https://docs.k8sgpt.ai/reference/providers/backend/).
 
+## Read-only synthetic evaluation
+
+```bash
+python3 -W error -m unittest -v
+python3 evaluate.py
+bash scripts/verify-evaluation.sh
+```
+
+The six fixed, allowlisted synthetic warning reasons have labelled expected categories. The evaluator scores the deterministic baseline and optional local Ollama `qwen2.5:0.5b` model, rejects remote endpoints/arbitrary input, constrains model output to one predefined category, and records aggregate accuracy, invalid responses and a confusion matrix. No model output is executed or used to mutate a cluster.
+
+Verified 30 November 2026: all six unit tests passed. In one actual local evaluation, the deterministic baseline classified 6/6 fixtures correctly (100%), while the small model classified 3/6 correctly (50%; zero invalid category responses). It confused capacity and storage with availability and health with unclassified. This tiny synthetic benchmark is not general model accuracy; the model should not be trusted for autonomous incident decisions. Human review remains required, and no remediation is implemented.
+
 ## Optional inherited Kubernetes deployment (not end-to-end verified)
 
 ```bash
